@@ -1,0 +1,54 @@
+<svg viewBox="0 0 140 180" width="140" height="180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="leafGrad1" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0e3e1e"/>
+      <stop offset="35%" stop-color="#237e38"/>
+      <stop offset="75%" stop-color="#4bb75b"/>
+      <stop offset="100%" stop-color="#7de88c"/>
+    </linearGradient>
+    <linearGradient id="leafGrad2" x1="0%" y1="100%" x2="100%" y2="20%">
+      <stop offset="0%" stop-color="#0b3317"/>
+      <stop offset="45%" stop-color="#1f7333"/>
+      <stop offset="80%" stop-color="#3ea84e"/>
+      <stop offset="100%" stop-color="#68d879"/>
+    </linearGradient>
+    <linearGradient id="leafGrad3" x1="0%" y1="100%" x2="90%" y2="40%">
+      <stop offset="0%" stop-color="#0a2e15"/>
+      <stop offset="55%" stop-color="#18662c"/>
+      <stop offset="100%" stop-color="#349b43"/>
+    </linearGradient>
+    <radialGradient id="leafGoldAura" cx="10%" cy="95%" r="70%">
+      <stop offset="0%" stop-color="#f3c769" stop-opacity="0.6"/>
+      <stop offset="50%" stop-color="#d6ad55" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#d6ad55" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Ambient Gold Aura at base -->
+  <ellipse cx="15" cy="175" rx="65" ry="35" fill="url(#leafGoldAura)"/>
+
+  <!-- Back Foliage Shadow -->
+  <path d="M0 180 Q30 110 55 45 C40 85 28 135 0 180 Z" fill="#092812" opacity="0.8"/>
+
+  <!-- Leaf 1: Tallest Upright Frond -->
+  <path d="M0 180 C12 120 38 60 78 8 C58 55 46 110 24 180 Z" fill="url(#leafGrad1)"/>
+  <path d="M0 180 C15 125 40 68 78 8" stroke="#8bf59a" stroke-width="1" stroke-opacity="0.55" fill="none"/>
+
+  <!-- Leaf 2: High Arching Frond -->
+  <path d="M0 180 C24 135 62 78 122 42 C88 80 64 125 36 180 Z" fill="url(#leafGrad2)"/>
+  <path d="M0 180 C28 138 66 82 122 42" stroke="#8bf59a" stroke-width="1.1" stroke-opacity="0.5" fill="none"/>
+
+  <!-- Leaf 3: Center Mid-Angle Frond -->
+  <path d="M0 180 C32 145 78 108 136 84 C100 118 74 150 44 180 Z" fill="url(#leafGrad1)"/>
+  <path d="M0 180 C36 148 82 112 136 84" stroke="#a5fbb2" stroke-width="1" stroke-opacity="0.6" fill="none"/>
+
+  <!-- Leaf 4: Lower Spreading Frond -->
+  <path d="M0 180 C40 155 86 135 132 122 C98 144 72 165 46 180 Z" fill="url(#leafGrad2)"/>
+  <path d="M0 180 C44 158 90 138 132 122" stroke="#8bf59a" stroke-width="0.9" stroke-opacity="0.45" fill="none"/>
+
+  <!-- Leaf 5: Bottom Accent Frond -->
+  <path d="M0 180 C38 168 78 158 112 152 C84 166 58 174 35 180 Z" fill="url(#leafGrad3)"/>
+
+  <!-- Subtle Gold Wave Edge Accent on Bottom -->
+  <path d="M0 178 Q45 174 95 165" stroke="#f3c769" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+</svg>
