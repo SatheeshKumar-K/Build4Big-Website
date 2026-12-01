@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["angular:styles/component:css;27e20552e3f0020d;D:\\BB Exim\\src\\app\\components\\floating-leaves\\floating-leaves.component.ts"],
+  "sourcesContent": ["\n    :host {\n      position: absolute;\n      top: 0;\n      left: 0;\n      width: 100%;\n      height: 100%;\n      pointer-events: none;\n      z-index: 10;\n      overflow: hidden;\n    }\n    .floating-leaves-canvas {\n      width: 100%;\n      height: 100%;\n      display: block;\n    }\n  "],
+  "mappings": ";AACI;AACE,YAAU;AACV,OAAK;AACL,QAAM;AACN,SAAO;AACP,UAAQ;AACR,kBAAgB;AAChB,WAAS;AACT,YAAU;AACZ;AACA,CAAC;AACC,SAAO;AACP,UAAQ;AACR,WAAS;AACX;",
+  "names": []
+}

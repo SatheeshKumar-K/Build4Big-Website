@@ -1,6 +1,6 @@
-# Automated Sync Script: C:\Users\91967\Downloads\bb-exim-deploy / dist -> Build4Big -> Live Deploy
+# Automated Sync Script: C:\Users\91967\Downloads\dist (1)\dist -> Build4Big -> Live Deploy
 param(
-  [string]$SourceDist = "C:\Users\91967\Downloads\bb-exim-deploy (1)",
+  [string]$SourceDist = "C:\Users\91967\Downloads\dist (1)\dist\bb-global\browser",
   [string]$TargetDir = "public\client\BB_Global_Exim"
 )
 
@@ -43,12 +43,14 @@ foreach ($file in $htmlFiles) {
   Write-Host "   Base href set to /client/BB_Global_Exim/ in $($file.Name)" -ForegroundColor Green
 }
 
-Write-Host "2.1. Fixing relative asset & video paths in JavaScript bundle..." -ForegroundColor Yellow
-Get-ChildItem -Path "$TargetDir" -Filter "main-*.js" | ForEach-Object {
+Write-Host "2.1. Fixing relative asset & video paths in JavaScript and CSS bundles..." -ForegroundColor Yellow
+Get-ChildItem -Path "$TargetDir" -Include "main*.js", "styles*.css" -Recurse | ForEach-Object {
   $jsContent = [System.IO.File]::ReadAllText($_.FullName)
   $fixedJs = $jsContent.Replace('"/assets/', '"assets/').Replace("'/assets/", "'assets/").Replace('"/videos/', '"videos/').Replace("'/videos/", "'videos/")
-  [System.IO.File]::WriteAllText($_.FullName, $fixedJs)
-  Write-Host "   Fixed asset paths in $($_.Name)" -ForegroundColor Green
+  if ($fixedJs -ne $jsContent) {
+    [System.IO.File]::WriteAllText($_.FullName, $fixedJs)
+    Write-Host "   Fixed asset paths in $($_.Name)" -ForegroundColor Green
+  }
 }
 
 Write-Host "3. Committing to git..." -ForegroundColor Yellow
