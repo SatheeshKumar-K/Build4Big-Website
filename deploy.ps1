@@ -2,10 +2,15 @@ Write-Host "==========================================" -ForegroundColor Cyan
 Write-Host " Building & Deploying to GitHub Pages     " -ForegroundColor Cyan
 Write-Host "==========================================" -ForegroundColor Cyan
 
-Write-Host "1. Building Angular app..." -ForegroundColor Yellow
+Write-Host "1. Building Angular app & prerendering SEO routes..." -ForegroundColor Yellow
 & npx ng build --base-href /
 if ($LASTEXITCODE -ne 0) {
   Write-Error "Angular build failed."
+  exit 1
+}
+& node scripts/prerender-seo.mjs
+if ($LASTEXITCODE -ne 0) {
+  Write-Error "SEO prerender failed."
   exit 1
 }
 

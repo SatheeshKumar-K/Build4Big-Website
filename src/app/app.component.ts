@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, ElementRef, HostListener, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import {
   ActivatedRoute,
+  NavigationEnd,
   Router,
   RouterLink,
   RouterLinkActive,
@@ -9,7 +10,11 @@ import {
 } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ChatbotComponent } from './chatbot.component';
+import { filter } from 'rxjs';
+// SEO blog & landing routes lazy-loaded from ./seo/seo-pages.component
+import { AnalyticsService } from './seo/analytics.service';
+import { SeoService } from './seo/seo.service';
+import { LandingSeoSectionComponent } from './seo/seo-pages.component';
 
 type Service = { icon: string; title: string; text: string };
 type Post = {
@@ -166,13 +171,13 @@ const posts: Post[] = [
 ];
 @Component({
   selector: 'app-header',
-  imports: [],
+  imports: [RouterLink, RouterLinkActive],
   template: `<header>
     <a href="#home" (click)="scrollTo('home', $event)" class="logo header-logo" aria-label="Build4Big home">
-      <span class="brand-image"><img src="build4big-logo-cutout.png" alt="Build4Big" /></span>
+      <span class="brand-image"><img src="build4big-logo-cutout.webp" alt="Build4Big Technology Solutions" width="62" height="62" fetchpriority="high" decoding="async" /></span>
       <span class="brand-title">Build4Big</span>
     </a>
-    <button class="menu" (click)="open.set(!open())" aria-label="Toggle navigation">
+    <button class="menu" (click)="open.set(!open())" aria-label="Toggle navigation" [attr.aria-expanded]="open()">
       {{ open() ? '✕' : '☰' }}
     </button>
     <nav [class.show]="open()">
@@ -200,12 +205,12 @@ const posts: Post[] = [
         (click)="scrollTo('solutions', $event)"
         >Solutions</a
       >
-      <!-- <a
-        href="#blog"
-        [class.active]="activeSection() === 'blog'"
-        (click)="scrollTo('blog', $event)"
+      <a
+        routerLink="/blog"
+        routerLinkActive="active"
+        (click)="open.set(false)"
         >Blog</a
-      > -->
+      >
       <a
         href="#contact"
         [class.active]="activeSection() === 'contact'"
@@ -298,7 +303,7 @@ const posts: Post[] = [
       font-size: 13.5px;
       font-weight: 700;
       font-family: 'DM Sans', sans-serif;
-      background: linear-gradient(135deg, #0062ff 0%, #00c6ff 100%);
+      background: linear-gradient(135deg, #0052cc 0%, #0284c7 100%);
       color: #ffffff !important;
       padding: 8px 20px;
       border-radius: 25px;
@@ -429,7 +434,7 @@ const posts: Post[] = [
         margin-top: 8px;
         padding: 12px 20px;
         border-radius: 25px;
-        background: linear-gradient(135deg, #0062ff 0%, #00c6ff 100%);
+        background: linear-gradient(135deg, #0052cc 0%, #0284c7 100%);
         color: #ffffff !important;
         font-weight: 700;
         font-size: 15px;
@@ -507,9 +512,17 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
         this.activeSection.set('home');
       };
 
-      this.scrollListener = updateActive;
-      window.addEventListener('scroll', updateActive, { passive: true });
-      updateActive();
+      let rafId = 0;
+      const onScroll = () => {
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          updateActive();
+        });
+      };
+      this.scrollListener = onScroll;
+      window.addEventListener('scroll', onScroll, { passive: true });
+      requestAnimationFrame(updateActive);
     }
   }
 
@@ -566,38 +579,39 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
   template: `<footer>
     <div class="foot container">
       <section>
-        <a class="logo" routerLink="/"><img src="build4big-logo.png" alt="Build4Big" /> Build4Big</a>
+        <a class="logo" routerLink="/"><img src="build4big-logo.webp" alt="Build4Big Technology Solutions logo" width="46" height="46" loading="lazy" decoding="async" /> Build4Big</a>
         <h2>Innovate Today<br />Build a Better Tomorrow</h2>
         <p>
-          A startup software company helping businesses grow with modern
-          technology and innovative solutions.
+          Build4Big is a full-stack website, mobile app, custom software &amp; AI
+          automation company in Madurai, Tamil Nadu serving businesses across India.
         </p>
-        <div class="social">in　◎　𝕏　▶</div>
+        <div class="social" aria-label="Service regions">Madurai • Tamil Nadu • India</div>
       </section>
       <section>
-        <h4>Quick Links</h4>
-        <nav class="foot-nav">
-          <a href="#home" (click)="scrollTo('home', $event)">Home</a>
-          <a href="#about" (click)="scrollTo('about', $event)">About Us</a>
-          <a href="#services" (click)="scrollTo('services', $event)">Product</a>
-          <a href="#solutions" (click)="scrollTo('solutions', $event)">Solutions</a>
-          <!-- <a href="#blog" (click)="scrollTo('blog', $event)">Blog</a> -->
-          <a href="#contact" (click)="scrollTo('contact', $event)">Contact</a>
+        <h3>Services &amp; Company</h3>
+        <nav class="foot-nav" aria-label="Services and Company">
+          <a routerLink="/">Home</a>
+          <a routerLink="/about">About Us</a>
+          <a routerLink="/services">All Services</a>
+          <a routerLink="/web-development">Web Development</a>
+          <a routerLink="/mobile-app-development">Mobile App Development</a>
+          <a routerLink="/software-development">Software Development</a>
         </nav>
       </section>
       <section>
-        <h4>Our Services</h4>
-        <nav class="foot-nav">
-          <a href="#services" (click)="scrollTo('services', $event)">Web Development</a>
-          <a href="#services" (click)="scrollTo('services', $event)">Mobile Apps</a>
-          <a href="#services" (click)="scrollTo('services', $event)">Software Development</a>
-          <a href="#services" (click)="scrollTo('services', $event)">UI/UX Design</a>
-          <a href="#services" (click)="scrollTo('services', $event)">Automation</a>
-          <a href="#services" (click)="scrollTo('services', $event)">IT Consulting</a>
+        <h3>AI, Regions &amp; Journal</h3>
+        <nav class="foot-nav" aria-label="AI, Regions and Journal">
+          <a routerLink="/ai-solutions">AI Solutions</a>
+          <a routerLink="/automation-solutions">Automation Solutions</a>
+          <a routerLink="/website-development-madurai">Madurai Web Development</a>
+          <a routerLink="/website-development-tamil-nadu">Tamil Nadu Services</a>
+          <a routerLink="/website-development-india">India Services</a>
+          <a routerLink="/blog">Tech &amp; SEO Blog</a>
+          <a routerLink="/contact">Contact Us</a>
         </nav>
       </section>
       <section>
-        <h4>Contact Info</h4>
+        <h3>Contact Info</h3>
         <p>⌖ Theni Rd, Kalavasal, Madurai, Tamil Nadu 625010</p>
         <p><a href="tel:+919342597035">☎ +91 93425 97035</a></p>
         <p><a href="https://wa.me/919360004214" target="_blank" rel="noopener">◉ +91 93600 04214</a></p>
@@ -633,7 +647,7 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
       line-height: 1.35;
       margin: 20px 0 12px;
     }
-    .foot h4 {
+    .foot h3 {
       margin: 3px 0 18px;
       font-size: 14px;
       font-weight: 700;
@@ -643,15 +657,18 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
     .foot-nav {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 4px;
     }
     .foot p,
     .foot-nav a,
     .foot section > a {
-      display: block;
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 3px 0;
       color: #b9c0dc;
       font-size: 13px;
-      line-height: 1.6;
+      line-height: 1.5;
       margin: 0;
       width: fit-content;
       text-decoration: none;
@@ -677,7 +694,7 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
       footer { padding-top: 80px; }
       .foot { gap: 56px; }
       .foot h2 { font-size: 26px; }
-      .foot h4 { font-size: 16px; }
+      .foot h3 { font-size: 16px; }
       .foot p, .foot-nav a, .foot section > a { font-size: 14.5px; }
       .copyright { font-size: 13px; padding: 24px 36px; }
     }
@@ -685,7 +702,7 @@ export class HeaderComponent implements AfterViewInit, OnDestroy {
       footer { padding-top: 100px; }
       .foot { gap: 72px; }
       .foot h2 { font-size: 30px; }
-      .foot h4 { font-size: 18px; }
+      .foot h3 { font-size: 18px; }
       .foot p, .foot-nav a, .foot section > a { font-size: 16px; }
       .copyright { font-size: 14.5px; padding: 28px 48px; }
     }
@@ -1126,7 +1143,7 @@ const servicePillars = [
             [class.is-active]="isCenter(i)"
             [ngStyle]="getCardStyle(i)"
             (click)="selectCard(i)"
-            [attr.aria-selected]="isCenter(i)"
+            [attr.aria-current]="isCenter(i) ? 'true' : null"
           >
             <!-- Card 3D Bubble Icon -->
             <div class="icon-bubble" [style.background]="card.bubbleBg" [style.box-shadow]="'0 14px 30px ' + card.glowColor">
@@ -1192,12 +1209,15 @@ const servicePillars = [
       </div>
 
       <!-- Pagination Indicators -->
-      <div class="carousel-indicators" role="tablist">
+      <div class="carousel-indicators" role="tablist" aria-label="Service carousel slides">
         <button
           *ngFor="let s of servicesList; let i = index"
+          type="button"
+          role="tab"
           class="indicator-dot"
           [class.active]="i === activeIndex()"
           (click)="goTo(i)"
+          [attr.aria-selected]="i === activeIndex()"
           [attr.aria-label]="'Go to ' + s.title"
         ></button>
       </div>
@@ -1525,18 +1545,21 @@ const servicePillars = [
     .indicator-dot {
       width: 7px;
       height: 7px;
-      border-radius: 50%;
+      box-sizing: content-box;
+      padding: 9px;
+      margin: -9px 0;
+      background-clip: content-box;
+      border-radius: 9999px;
       border: 0;
-      background: #cbd5e1;
+      background-color: #94a3b8;
       cursor: pointer;
       transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
-      padding: 0;
     }
     .indicator-dot.active {
       width: 22px;
       border-radius: 9999px;
-      background: #2563eb;
-      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.35);
+      background-color: #2563eb;
+      box-shadow: none;
     }
 
     /* Bottom Pillars Bar */
@@ -2165,10 +2188,10 @@ const AUTOMATION_NODES: AutomationNode[] = [
                 </ng-container>
               </div>
               <div class="card-copy-wrap">
-                <h4 class="card-heading">{{ card.name }}</h4>
+                <h3 class="card-heading">{{ card.name }}</h3>
                 <p class="card-desc">{{ card.description }}</p>
               </div>
-              <a href="#contact" class="card-chevron-btn" aria-label="Learn more">
+              <a href="#contact" class="card-chevron-btn" [attr.aria-label]="'Learn more about ' + card.name">
                 <span class="chevron-glyph">›</span>
               </a>
             </div>
@@ -2380,10 +2403,10 @@ const AUTOMATION_NODES: AutomationNode[] = [
                 </ng-container>
               </div>
               <div class="card-copy-wrap">
-                <h4 class="card-heading">{{ card.name }}</h4>
+                <h3 class="card-heading">{{ card.name }}</h3>
                 <p class="card-desc">{{ card.description }}</p>
               </div>
-              <a href="#contact" class="card-chevron-btn" aria-label="Learn more">
+              <a href="#contact" class="card-chevron-btn" [attr.aria-label]="'Learn more about ' + card.name">
                 <span class="chevron-glyph">›</span>
               </a>
             </div>
@@ -3573,7 +3596,7 @@ export class AiComponent {
         </section>
         <section *ngSwitchCase="'blog'" class="blog-grid">
           <article class="blog card" *ngFor="let p of posts">
-            <img [src]="p.image" />
+            <img [src]="p.image" [alt]="p.title" loading="lazy" decoding="async" />
             <div>
               <small>{{ p.date }}</small>
               <h3>{{ p.title }}</h3>
@@ -5140,85 +5163,6 @@ export class BlogComponent {
   posts = posts;
 }
 
-@Component({
-  selector: 'app-detail',
-  imports: [CommonModule, RouterLink, HeaderComponent, FooterComponent],
-  template: `<app-header></app-header>
-    <main class="page container detail">
-      <div class="eyebrow">{{ post?.category || 'Build4Big Journal' }}</div>
-      <h1>{{ post?.title || 'Ideas that turn technology into impact' }}</h1>
-      <p class="detail-meta-line">{{ post?.date }}</p>
-      <img
-        [src]="post?.image || 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1000&q=80'"
-        [alt]="post?.title || 'Article Image'"
-      />
-      <p class="lead-excerpt">
-        {{ post?.excerpt }}
-      </p>
-      <p>
-        Modern technology becomes powerful when it helps people solve real
-        problems. In this journal, we share practical perspectives on building
-        smarter, more meaningful digital products.
-      </p>
-      <p>
-        As we continue to build scalable digital solutions, staying at the forefront of modern engineering practices, user experience architecture, and intelligent automation enables forward-thinking companies to lead their industries.
-      </p>
-      <a routerLink="/blog" class="btn">← Back to Journal</a>
-    </main>
-    <app-footer></app-footer>`,
-  styles: `
-    .detail {
-      max-width: 760px;
-    }
-    .detail h1 {
-      font-size: 45px;
-      line-height: 1.15;
-      margin: 12px 0 6px;
-    }
-    .detail-meta-line {
-      font-size: 13px;
-      color: #7b88a8;
-      margin-bottom: 20px;
-    }
-    .detail img {
-      width: 100%;
-      height: 360px;
-      object-fit: cover;
-      border-radius: 20px;
-      margin: 15px 0 25px;
-      box-shadow: 0 16px 36px rgba(12, 28, 64, 0.12);
-    }
-    .detail p {
-      font-size: 16px;
-      line-height: 1.9;
-      color: #555d75;
-      margin-bottom: 20px;
-    }
-    .detail p.lead-excerpt {
-      font-size: 18px;
-      font-weight: 500;
-      color: #1a2542;
-      line-height: 1.75;
-    }
-    .detail .btn {
-      margin-top: 15px;
-    }
-    :host { display: block; animation: pageEnter 0.42s cubic-bezier(0.22,1,0.36,1) both; }
-    @keyframes pageEnter { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
-    .detail-hero-img { animation: imgReveal 0.7s 0.1s cubic-bezier(0.22,1,0.36,1) both; }
-    @keyframes imgReveal { from{opacity:0;transform:scale(0.97)} to{opacity:1;transform:scale(1)} }
-    .detail h1 { animation: fadeUp 0.6s 0.15s cubic-bezier(0.22,1,0.36,1) both; }
-    @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:none} }
-    @media (prefers-reduced-motion: reduce) { :host,.detail-hero-img,.detail h1{animation:none;opacity:1} }
-  `,
-})
-export class BlogDetailComponent {
-  post?: Post;
-  constructor(route: ActivatedRoute) {
-    const id = route.snapshot.paramMap.get('id');
-    this.post = posts.find((p) => p.id === id) || posts[0];
-  }
-}
 const contactPillars = [
   { icon: '🚀', title: 'New Projects', text: "We're excited to hear your ideas." },
   { icon: '🤝', title: 'Collaborations', text: "Let's create something great together." },
@@ -5281,7 +5225,7 @@ const contactPillars = [
                 </div>
               </div>
             </div>
-            <div class="info-item info-item-clickable" (click)="openEmail($event)" role="button" tabindex="0" title="Click to email info@build4big.com">
+            <div class="info-item info-item-clickable" (click)="openEmail($event)" title="Click to email info@build4big.com">
               <a href="mailto:info@build4big.com" class="info-icon" aria-label="Send email to info@build4big.com">✉️</a>
               <div>
                 <a href="mailto:info@build4big.com" class="info-label email-trigger">Email Us</a>
@@ -5300,10 +5244,18 @@ const contactPillars = [
           </div>
           <div class="social-row">
             <span class="social-label">Follow Us</span>
-            <a class="social-btn" href="https://linkedin.com" target="_blank" aria-label="LinkedIn">in</a>
-            <a class="social-btn" href="https://twitter.com" target="_blank" aria-label="Twitter">𝕏</a>
-            <a class="social-btn" href="https://instagram.com" target="_blank" aria-label="Instagram">◎</a>
-            <a class="social-btn" href="https://youtube.com" target="_blank" aria-label="YouTube">▷</a>
+            <a class="social-btn" href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.22 8.22C14.37 8.22 13.48 9.24 12.99 9.98V8.5H9.62C9.66 9.5 9.62 19.5 9.62 19.5H12.99V13.36C12.99 13.02 13.02 12.69 13.12 12.45C13.39 11.78 14.01 11.09 15.04 11.09C16.39 11.09 17.07 12.12 17.07 13.63V19.5H20.44V13.02Z"/></svg>
+            </a>
+            <a class="social-btn" href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 17.64Z"/></svg>
+            </a>
+            <a class="social-btn" href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
+            </a>
+            <a class="social-btn" href="https://youtube.com" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M21.58 7.19a2.51 2.51 0 0 0-1.77-1.77C18.25 5 12 5 12 5s-6.25 0-7.81.42A2.51 2.51 0 0 0 2.42 7.19C2 8.76 2 12 2 12s0 3.24.42 4.81a2.51 2.51 0 0 0 1.77 1.77C5.75 19 12 19 12 19s6.25 0 7.81-.42a2.51 2.51 0 0 0 1.77-1.77C22 15.24 22 12 22 12s0-3.24-.42-4.81ZM10 15V9l5.2 3L10 15Z"/></svg>
+            </a>
           </div>
         </div>
         <!-- Center: Interactive Live Map Card with Design Chips -->
@@ -5313,8 +5265,9 @@ const contactPillars = [
             <div class="float-chip chip2">👥 Collaboration</div>
             <div class="float-chip chip3">🚀 Opportunities</div>
 
-            <div class="map-blob">
+            <div class="map-blob" #mapContainer>
               <iframe
+                *ngIf="mapReady()"
                 class="live-map-iframe"
                 title="Build4Big Office Location Map"
                 src="https://www.openstreetmap.org/export/embed.html?bbox=78.0775,9.9072,78.1175,9.9472&layer=mapnik&marker=9.9272,78.0975"
@@ -5348,19 +5301,19 @@ const contactPillars = [
               <span class="field-icon">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
               </span>
-              <input class="field" type="text" placeholder="Your Name" [(ngModel)]="name" />
+              <input class="field" type="text" placeholder="Your Name" aria-label="Your Name" [(ngModel)]="name" />
             </div>
             <div class="field-wrap">
               <span class="field-icon">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
               </span>
-              <input class="field" type="email" placeholder="Your Email" [(ngModel)]="email" />
+              <input class="field" type="email" placeholder="Your Email" aria-label="Your Email" [(ngModel)]="email" />
             </div>
             <div class="field-wrap msg-wrap">
               <span class="field-icon top">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
               </span>
-              <textarea class="field" placeholder="Your Message" rows="4" [(ngModel)]="message"></textarea>
+              <textarea class="field" placeholder="Your Message" aria-label="Your Message" rows="4" [(ngModel)]="message"></textarea>
             </div>
             <button class="send-btn" (click)="send()">
               <span>{{ sent ? 'Message Sent! 🎉' : 'Send Message' }}</span>
@@ -5481,7 +5434,8 @@ const contactPillars = [
       font-size: 13.5px; flex-shrink: 0;
     }
     .info-label { font: 700 11.5px Manrope; color: #080f2b; margin-bottom: 1px; }
-    .info-val { font-size: 11px; color: #69708a; line-height: 1.35; }
+    .info-val { font-size: 11px; color: #69708a; line-height: 1.35; display: flex; flex-direction: column; gap: 4px; }
+    .info-val a { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 0; }
     .info-item-clickable {
       cursor: pointer;
       border-radius: 8px;
@@ -5602,7 +5556,7 @@ const contactPillars = [
     .map-badge {
       position: relative;
       z-index: 3;
-      background: linear-gradient(135deg, #4338ca, #6366f1);
+      background: linear-gradient(135deg, #4338ca, #4f46e5);
       color: #ffffff;
       font: 700 11px Manrope, sans-serif;
       padding: 6px 14px;
@@ -5927,12 +5881,35 @@ const contactPillars = [
     }
   `,
 })
-export class ContactShowcaseComponent {
+export class ContactShowcaseComponent implements AfterViewInit, OnDestroy {
+  private analytics = inject(AnalyticsService);
+  @ViewChild('mapContainer') mapContainer?: ElementRef<HTMLElement>;
+  mapReady = signal(false);
+  private mapObserver?: IntersectionObserver;
   pillars = contactPillars;
   name = '';
   email = '';
   message = '';
   sent = false;
+
+  ngAfterViewInit(): void {
+    if (typeof IntersectionObserver !== 'undefined' && this.mapContainer) {
+      this.mapObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            this.mapReady.set(true);
+            this.mapObserver?.disconnect();
+          }
+        },
+        { rootMargin: '250px' }
+      );
+      this.mapObserver.observe(this.mapContainer.nativeElement);
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.mapObserver?.disconnect();
+  }
 
   readonly phone1 = '919360004214';
   readonly phone2 = '919342597035';
@@ -5954,6 +5931,7 @@ export class ContactShowcaseComponent {
     const url1 = `https://api.whatsapp.com/send?phone=${this.phone1}&text=${encoded}`;
     const url2 = `https://api.whatsapp.com/send?phone=${this.phone2}&text=${encoded}`;
 
+    this.analytics.trackEvent('contact_form_submit', { method: 'whatsapp_enquiry_form' });
     // Automatically trigger WhatsApp for both numbers
     try {
       window.open(url1, '_blank');
@@ -5998,8 +5976,9 @@ export class ContactShowcaseComponent {
 export class ContactComponent {}
 @Component({
   selector: 'app-landing',
-  imports: [CommonModule, FooterComponent, HomeAboutPreviewComponent, ServicesShowcaseComponent, SolutionsShowcaseComponent, ContactShowcaseComponent],
+  imports: [CommonModule, FooterComponent, HomeAboutPreviewComponent, ServicesShowcaseComponent, SolutionsShowcaseComponent, ContactShowcaseComponent, LandingSeoSectionComponent],
   template: `
+    <main id="main-content">
     <div id="home">
       <header class="one-nav">
         <a href="#home" (click)="scrollToSection('home', $event)" class="menu-logo" aria-label="Build4Big home"><span class="brand-image"><img src="/build4big-mark.svg" alt="Build4Big 4B logo" /></span><span>Build4Big</span></a>
@@ -6029,11 +6008,13 @@ export class ContactComponent {}
           <div class="hero-text-col" [style.transform]="'translate3d(' + heroMouseX * 10 + 'px, ' + heroMouseY * 10 + 'px, 0)'">
             <div class="hero-pill-badge">
               <span class="pill-dot"></span>
-              <span>Innovate</span>
+              <span>Build4Big</span>
               <span class="pill-sep">•</span>
-              <span>Build</span>
+              <span>Madurai</span>
               <span class="pill-sep">•</span>
-              <span>Grow</span>
+              <span>Tamil Nadu</span>
+              <span class="pill-sep">•</span>
+              <span>India</span>
             </div>
 
             <h1 class="hero-headline">
@@ -6043,13 +6024,13 @@ export class ContactComponent {}
             </h1>
 
             <p class="hero-subtext">
-              We are a startup software company helping businesses build modern digital products, websites, mobile apps and automation systems.
+              Build4Big is a full-stack website development, mobile app, custom software &amp; AI automation company in Madurai, Tamil Nadu — engineering high-ranking digital products for businesses across India.
             </p>
 
             <div class="hero-cta-btns">
               <a href="#contact" (click)="scrollToSection('contact', $event)" class="btn-hero-gradient">Get Started →</a>
-              <button type="button" class="btn-hero-glass" (click)="openStoryModal()" aria-label="Watch Build4Big Story Video">
-                <span class="play-arrow">▷</span> Watch Our Story
+              <button type="button" class="btn-hero-glass" (click)="openStoryModal()" title="Watch Build4Big Story Video">
+                <span class="play-arrow" aria-hidden="true">▷</span> Watch Our Story
               </button>
             </div>
 
@@ -6076,7 +6057,7 @@ export class ContactComponent {}
                 <div class="globe-energy-grid"></div>
                 <!-- Original Build4Big 3D Brand Logo Inside Globe -->
                 <div class="globe-core-mark">
-                  <img src="build4big-logo-cutout.png" alt="Build4Big 4B" class="mark-img-4b" />
+                  <img src="build4big-logo-cutout.webp" alt="Build4Big Technology Solutions 4B" width="120" height="120" fetchpriority="high" decoding="async" class="mark-img-4b" />
                 </div>
               </div>
 
@@ -6286,7 +6267,7 @@ export class ContactComponent {}
                     <span class="orbit-dot od2"></span>
                     <span class="orbit-dot od3"></span>
                   </div>
-                  <img src="build4big-logo-cutout.png" alt="Build4Big" class="scene-brand-img" />
+                  <img src="build4big-logo-cutout.webp" alt="Build4Big" width="84" height="84" loading="lazy" decoding="async" class="scene-brand-img" />
                 </div>
                 <div class="scene-content">
                   <span class="scene-pill">CHAPTER 01 • OUR ORIGIN & VISION</span>
@@ -6438,20 +6419,38 @@ export class ContactComponent {}
     </div>
     <app-home-about-preview></app-home-about-preview>
     <section id="services" class="landing-services-wrap">
-      <app-services-showcase></app-services-showcase>
+      @defer (on viewport) {
+        <app-services-showcase></app-services-showcase>
+      } @placeholder {
+        <div style="min-height: 520px; background: #f8faff;"></div>
+      }
     </section>
     <section id="solutions" class="landing-solutions-wrap">
-      <app-solutions-showcase></app-solutions-showcase>
+      @defer (on viewport) {
+        <app-solutions-showcase></app-solutions-showcase>
+      } @placeholder {
+        <div style="min-height: 520px; background: #ffffff;"></div>
+      }
     </section>
-    <!-- <section id="blog" class="landing-blog-wrap">
-      <app-blog-showcase></app-blog-showcase>
-    </section> -->
     <section id="contact" class="landing-contact-wrap">
-      <app-contact-showcase></app-contact-showcase>
+      @defer (on viewport) {
+        <app-contact-showcase></app-contact-showcase>
+      } @placeholder {
+        <div style="min-height: 520px; background: #f4f7ff;"></div>
+      }
     </section>
+    <app-landing-seo-section></app-landing-seo-section>
+    </main>
     <app-footer></app-footer>
   `,
   styles: `
+    app-home-about-preview, .landing-services-wrap, .landing-solutions-wrap, .landing-contact-wrap, app-landing-seo-section {
+      display: block;
+    }
+    @media (max-width: 768px) {
+      .ambient-orb { filter: blur(45px) !important; }
+      .hero-cyber-grid { animation: none !important; }
+    }
     .one-nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 max(24px,calc((100vw - 1280px)/2));background:#fff;position:sticky;top:0;z-index:9}.one-nav>a{font:800 16px Manrope;color:#080f2b;text-decoration:none;flex-shrink:0}.one-nav>a:last-child{background:#3159f5;color:#fff;padding:12px 18px;border-radius:10px;font:700 12px 'DM Sans';white-space:nowrap}.one-nav nav{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}.one-nav nav a{font-size:12px;font-weight:700;color:#111936;text-decoration:none;white-space:nowrap}.one-nav nav a:hover{color:#3159f5}
     @media (min-width: 1440px) {
       .one-nav { padding: 0 max(32px, calc((100vw - 1400px)/2)); }
@@ -6650,7 +6649,7 @@ export class ContactComponent {}
     }
     .btn-hero-gradient {
       position: relative;
-      background: linear-gradient(135deg, #0066ff, #00b4ff);
+      background: linear-gradient(135deg, #0052cc, #0284c7);
       color: #ffffff;
       font: 700 13.5px Manrope, sans-serif;
       padding: 10px 22px;
@@ -9272,233 +9271,72 @@ export class LandingComponent implements OnDestroy {
 }
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, HeaderComponent, FooterComponent, ChatbotComponent],
-  template: `<app-header></app-header><router-outlet></router-outlet><app-footer></app-footer><app-chatbot></app-chatbot>`,
+  imports: [CommonModule, RouterOutlet, HeaderComponent, FooterComponent],
+  template: `<app-header></app-header><router-outlet></router-outlet><app-footer></app-footer><ng-container *ngIf="chatbotComp() as cb"><ng-container *ngComponentOutlet="cb"></ng-container></ng-container>`,
 })
 export class AppComponent implements OnInit {
+  private router = inject(Router);
+  private seo = inject(SeoService);
+  private analytics = inject(AnalyticsService);
+  chatbotComp = signal<any>(null);
+
   ngOnInit(): void {
-    if (typeof document !== 'undefined') {
-      try {
-        const head = document.head;
-        const existing = head.querySelectorAll("link[rel*='icon']");
-        existing.forEach(el => el.remove());
-
-        const png = document.createElement('link');
-        png.rel = 'icon';
-        png.type = 'image/png';
-        png.sizes = '48x48';
-        png.href = '/favicon-48x48.png?v=' + Date.now();
-        head.appendChild(png);
-
-        const ico = document.createElement('link');
-        ico.rel = 'shortcut icon';
-        ico.href = '/favicon.ico?v=' + Date.now();
-        head.appendChild(ico);
-      } catch {}
+    if (typeof window !== 'undefined') {
+      const loadChat = () => {
+        import('./chatbot.component').then((m) => this.chatbotComp.set(m.ChatbotComponent));
+      };
+      if ('requestIdleCallback' in window) {
+        (window as any).requestIdleCallback(loadChat, { timeout: 2500 });
+      } else {
+        setTimeout(loadChat, 1200);
+      }
     }
+    this.analytics.init();
+    this.seo.applyForPath(this.router.url);
+    this.analytics.trackPageView(this.router.url);
+    this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe((e) => {
+        const url = e.urlAfterRedirects || e.url;
+        this.seo.applyForPath(url);
+        this.analytics.trackPageView(url);
+      });
+    // Static versioned favicons are already served from index.html without cache-busting overhead
   }
 }
 
-@Component({
-  selector: 'app-client-uniqconstruction',
-  imports: [CommonModule],
-  template: `
-    <div class="client-frame-container">
-      <iframe
-        src="/client/uniqconstruction/index.html"
-        class="client-iframe"
-        title="UNIQ Construction Project Preview"
-        allow="autoplay; fullscreen; clipboard-write; encrypted-media; picture-in-picture"
-      ></iframe>
-    </div>
-  `,
-  styles: [`
-    .client-frame-container {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: #0b1320;
-      z-index: 9999999;
-      overflow: hidden;
-    }
-    .client-iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
-  `],
-})
-export class ClientUniqconstructionComponent {}
-
-@Component({
-  selector: 'app-client-basic-sample-website',
-  imports: [CommonModule],
-  template: `
-    <div class="client-frame-container">
-      <iframe
-        src="/client/basic-sample-website/index.html"
-        class="client-iframe"
-        title="Basic Sample Website Preview"
-        allow="autoplay; fullscreen; clipboard-write; encrypted-media; picture-in-picture"
-      ></iframe>
-    </div>
-  `,
-  styles: [`
-    .client-frame-container {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: #ffffff;
-      z-index: 9999999;
-      overflow: hidden;
-    }
-    .client-iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
-  `],
-})
-export class ClientBasicSampleWebsiteComponent {}
-
-@Component({
-  selector: 'app-client-professinonal-sample-website',
-  imports: [CommonModule],
-  template: `
-    <div class="client-frame-container">
-      <iframe
-        src="/client/professinonal-sample-website/index.html"
-        class="client-iframe"
-        title="Professional Sample Website Preview"
-        allow="autoplay; fullscreen; clipboard-write; encrypted-media; picture-in-picture"
-      ></iframe>
-    </div>
-  `,
-  styles: [`
-    .client-frame-container {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: #011425;
-      z-index: 9999999;
-      overflow: hidden;
-    }
-    .client-iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
-  `],
-})
-export class ClientProfessinonalSampleWebsiteComponent {}
-
-@Component({
-  selector: 'app-client-bussiness-sample-website',
-  imports: [CommonModule],
-  template: `
-    <div class="client-frame-container">
-      <iframe
-        src="/client/bussiness-sample-website/index.html"
-        class="client-iframe"
-        title="Business Sample Website Preview"
-        allow="autoplay; fullscreen; clipboard-write; encrypted-media; picture-in-picture"
-      ></iframe>
-    </div>
-  `,
-  styles: [`
-    .client-frame-container {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: #0a0b0e;
-      z-index: 9999999;
-      overflow: hidden;
-    }
-    .client-iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
-  `],
-})
-export class ClientBussinessSampleWebsiteComponent {}
-
-@Component({
-  selector: 'app-client-jk-interior',
-  imports: [CommonModule],
-  template: `
-    <div class="client-frame-container">
-      <iframe
-        src="/client/jk_interior/index.html"
-        class="client-iframe"
-        title="JK Interior Studio Preview"
-        allow="autoplay; fullscreen; clipboard-write; encrypted-media; picture-in-picture"
-      ></iframe>
-    </div>
-  `,
-  styles: [`
-    .client-frame-container {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: #FAF8F5;
-      z-index: 9999999;
-      overflow: hidden;
-    }
-    .client-iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
-  `],
-})
-export class ClientJkInteriorComponent {}
-
-const simple = (kind: string, label: string, title: string, intro: string) => ({
-  path: kind,
-  component: SimpleComponent,
-  data: { kind, label, title, intro },
-});
 export const routes: Routes = [
   { path: '', component: LandingComponent },
-  { path: 'client/uniqconstruction', component: ClientUniqconstructionComponent },
-  { path: 'client/uniqconstruction/**', component: ClientUniqconstructionComponent },
-  { path: 'client/jk_interior', component: ClientJkInteriorComponent },
-  { path: 'client/jk_interior/**', component: ClientJkInteriorComponent },
-  { path: 'client/jk-interior', component: ClientJkInteriorComponent },
-  { path: 'client/jk-interior/**', component: ClientJkInteriorComponent },
-  { path: 'client/basic-sample-website', component: ClientBasicSampleWebsiteComponent },
-  { path: 'client/basic-sample-website/**', component: ClientBasicSampleWebsiteComponent },
-  { path: 'client/professinonal-sample-website', component: ClientProfessinonalSampleWebsiteComponent },
-  { path: 'client/professinonal-sample-website/**', component: ClientProfessinonalSampleWebsiteComponent },
-  { path: 'client/professional-sample-website', component: ClientProfessinonalSampleWebsiteComponent },
-  { path: 'client/professional-sample-website/**', component: ClientProfessinonalSampleWebsiteComponent },
-  { path: 'client/bussiness-sample-website', component: ClientBussinessSampleWebsiteComponent },
-  { path: 'client/bussiness-sample-website/**', component: ClientBussinessSampleWebsiteComponent },
-  { path: 'client/business-sample-website', component: ClientBussinessSampleWebsiteComponent },
-  { path: 'client/business-sample-website/**', component: ClientBussinessSampleWebsiteComponent },
-  { path: 'about', redirectTo: '' },
-  { path: 'services', redirectTo: '' },
-  { path: 'solutions', redirectTo: '' },
-  { path: 'ai-solutions', redirectTo: '' },
-  { path: 'contact', redirectTo: '' },
-  { path: 'careers', redirectTo: '' },
-  { path: 'blog', redirectTo: '' },
-  { path: 'blog/:id', component: BlogDetailComponent },
-  { path: '**', redirectTo: '' },
+  { path: 'client/uniqconstruction', loadComponent: () => import('./client-preview.component').then((m) => m.ClientPreviewComponent), data: { src: '/client/uniqconstruction/index.html', title: 'UNIQ Construction Project Preview', bg: '#0b1320' } },
+  { path: 'client/uniqconstruction/**', loadComponent: () => import('./client-preview.component').then((m) => m.ClientPreviewComponent), data: { src: '/client/uniqconstruction/index.html', title: 'UNIQ Construction Project Preview', bg: '#0b1320' } },
+  { path: 'client/jk_interior', loadComponent: () => import('./client-preview.component').then((m) => m.ClientPreviewComponent), data: { src: '/client/jk_interior/index.html', title: 'JK Interior Studio Preview', bg: '#FAF8F5' } },
+  { path: 'client/jk_interior/**', loadComponent: () => import('./client-preview.component').then((m) => m.ClientPreviewComponent), data: { src: '/client/jk_interior/index.html', title: 'JK Interior Studio Preview', bg: '#FAF8F5' } },
+  { path: 'client/jk-interior', loadComponent: () => import('./client-preview.component').then((m) => m.ClientPreviewComponent), data: { src: '/client/jk_interior/index.html', title: 'JK Interior Studio Preview', bg: '#FAF8F5' } },
+  { path: 'client/jk-interior/**', loadComponent: () => import('./client-preview.component').then((m) => m.ClientPreviewComponent), data: { src: '/client/jk_interior/index.html', title: 'JK Interior Studio Preview', bg: '#FAF8F5' } },
+  { path: 'client/basic-sample-website', loadComponent: () => import('./client-preview.component').then((m) => m.ClientPreviewComponent), data: { src: '/client/basic-sample-website/index.html', title: 'Basic Sample Website Preview', bg: '#ffffff' } },
+  { path: 'client/basic-sample-website/**', loadComponent: () => import('./client-preview.component').then((m) => m.ClientPreviewComponent), data: { src: '/client/basic-sample-website/index.html', title: 'Basic Sample Website Preview', bg: '#ffffff' } },
+  { path: 'client/professinonal-sample-website', loadComponent: () => import('./client-preview.component').then((m) => m.ClientPreviewComponent), data: { src: '/client/professinonal-sample-website/index.html', title: 'Professional Sample Website Preview', bg: '#011425' } },
+  { path: 'client/professinonal-sample-website/**', loadComponent: () => import('./client-preview.component').then((m) => m.ClientPreviewComponent), data: { src: '/client/professinonal-sample-website/index.html', title: 'Professional Sample Website Preview', bg: '#011425' } },
+  { path: 'client/professional-sample-website', loadComponent: () => import('./client-preview.component').then((m) => m.ClientPreviewComponent), data: { src: '/client/professinonal-sample-website/index.html', title: 'Professional Sample Website Preview', bg: '#011425' } },
+  { path: 'client/professional-sample-website/**', loadComponent: () => import('./client-preview.component').then((m) => m.ClientPreviewComponent), data: { src: '/client/professinonal-sample-website/index.html', title: 'Professional Sample Website Preview', bg: '#011425' } },
+  { path: 'client/bussiness-sample-website', loadComponent: () => import('./client-preview.component').then((m) => m.ClientPreviewComponent), data: { src: '/client/bussiness-sample-website/index.html', title: 'Business Sample Website Preview', bg: '#0a0b0e' } },
+  { path: 'client/bussiness-sample-website/**', loadComponent: () => import('./client-preview.component').then((m) => m.ClientPreviewComponent), data: { src: '/client/bussiness-sample-website/index.html', title: 'Business Sample Website Preview', bg: '#0a0b0e' } },
+  { path: 'client/business-sample-website', loadComponent: () => import('./client-preview.component').then((m) => m.ClientPreviewComponent), data: { src: '/client/bussiness-sample-website/index.html', title: 'Business Sample Website Preview', bg: '#0a0b0e' } },
+  { path: 'client/business-sample-website/**', loadComponent: () => import('./client-preview.component').then((m) => m.ClientPreviewComponent), data: { src: '/client/bussiness-sample-website/index.html', title: 'Business Sample Website Preview', bg: '#0a0b0e' } },
+  { path: 'web-development', loadComponent: () => import('./seo/seo-pages.component').then((m) => m.SeoLandingPageComponent), data: { seoSlug: 'web-development' } },
+  { path: 'mobile-app-development', loadComponent: () => import('./seo/seo-pages.component').then((m) => m.SeoLandingPageComponent), data: { seoSlug: 'mobile-app-development' } },
+  { path: 'software-development', loadComponent: () => import('./seo/seo-pages.component').then((m) => m.SeoLandingPageComponent), data: { seoSlug: 'software-development' } },
+  { path: 'ai-solutions', loadComponent: () => import('./seo/seo-pages.component').then((m) => m.SeoLandingPageComponent), data: { seoSlug: 'ai-solutions' } },
+  { path: 'automation-solutions', loadComponent: () => import('./seo/seo-pages.component').then((m) => m.SeoLandingPageComponent), data: { seoSlug: 'automation-solutions' } },
+  { path: 'website-development-madurai', loadComponent: () => import('./seo/seo-pages.component').then((m) => m.SeoLandingPageComponent), data: { seoSlug: 'website-development-madurai' } },
+  { path: 'website-development-tamil-nadu', loadComponent: () => import('./seo/seo-pages.component').then((m) => m.SeoLandingPageComponent), data: { seoSlug: 'website-development-tamil-nadu' } },
+  { path: 'website-development-india', loadComponent: () => import('./seo/seo-pages.component').then((m) => m.SeoLandingPageComponent), data: { seoSlug: 'website-development-india' } },
+  { path: 'about', loadComponent: () => import('./seo/seo-pages.component').then((m) => m.SeoLandingPageComponent), data: { seoSlug: 'about' } },
+  { path: 'services', loadComponent: () => import('./seo/seo-pages.component').then((m) => m.SeoLandingPageComponent), data: { seoSlug: 'services' } },
+  { path: 'solutions', loadComponent: () => import('./seo/seo-pages.component').then((m) => m.SeoLandingPageComponent), data: { seoSlug: 'solutions' } },
+  { path: 'contact', loadComponent: () => import('./seo/seo-pages.component').then((m) => m.SeoLandingPageComponent), data: { seoSlug: 'contact' } },
+  { path: 'careers', redirectTo: 'about' },
+  { path: 'blog', loadComponent: () => import('./seo/seo-pages.component').then((m) => m.SeoBlogListComponent) },
+  { path: 'blog/:id', loadComponent: () => import('./seo/seo-pages.component').then((m) => m.BlogDetailPageComponent) },
+  { path: '**', loadComponent: () => import('./seo/seo-pages.component').then((m) => m.NotFoundComponent) },
 ];

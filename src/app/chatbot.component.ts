@@ -53,7 +53,7 @@ interface QuoteFormState {
         *ngIf="!isOpen() && hasUnread()"
         class="chatbot-unread-pill"
         (click)="openChat()"
-        aria-label="New message from Build4Big Assistant"
+        title="Open Build4Big Assistant"
       >
         <span class="pill-dot"></span>
         <span>AI Voice Assistant Online</span>
@@ -119,6 +119,7 @@ interface QuoteFormState {
       role="dialog"
       aria-labelledby="chatbot-heading"
       [attr.aria-hidden]="!isOpen()"
+      [attr.inert]="!isOpen() ? '' : null"
     >
       <!-- Header -->
       <header class="chatbot-header">
@@ -220,7 +221,7 @@ interface QuoteFormState {
         <span class="voice-activity-text">
           {{ isListening() ? 'Listening... (Speak clearly into your microphone)' : 'Speaking answer out loud...' }}
         </span>
-        <button *ngIf="isSpeaking()" (click)="stopSpeech()" class="stop-speech-pill" title="Stop speech">
+        <button *ngIf="isSpeaking()" (click)="stopSpeech()" class="stop-speech-pill" title="Stop speech" aria-label="Stop speech">
           Stop ⏹
         </button>
       </div>
@@ -330,7 +331,7 @@ interface QuoteFormState {
         <!-- Error notification if mic or speech recognition unsupported/denied -->
         <div *ngIf="micError()" class="mic-error-toast">
           {{ micError() }}
-          <button (click)="micError.set('')" class="toast-close">✕</button>
+          <button (click)="micError.set('')" class="toast-close" aria-label="Dismiss microphone error">✕</button>
         </div>
 
         <!-- Form Bar -->
@@ -369,6 +370,7 @@ interface QuoteFormState {
             type="text"
             [(ngModel)]="userMessageInput"
             name="chatMessage"
+            aria-label="Message Build4Big Assistant"
             [placeholder]="isListening() ? 'Listening... speak now' : 'Ask anything or type details...'"
             autocomplete="off"
             [disabled]="isListening()"
