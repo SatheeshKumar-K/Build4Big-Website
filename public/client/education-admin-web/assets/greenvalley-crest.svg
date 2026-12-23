@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <defs>
+    <linearGradient id="gvGold" x1="36" y1="22" x2="164" y2="178" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6D365" />
+      <stop offset="50%" stop-color="#D99B26" />
+      <stop offset="100%" stop-color="#B87712" />
+    </linearGradient>
+    <linearGradient id="gvGoldSoft" x1="50" y1="30" x2="150" y2="160" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A" />
+      <stop offset="100%" stop-color="#D99B26" />
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" rx="36" fill="#FFFFFF" />
+  <!-- Crown -->
+  <path d="M78 44L84 26L100 36L116 26L122 44H78Z" fill="url(#gvGold)" stroke="#A16207" stroke-width="2" stroke-linejoin="round" />
+  <circle cx="84" cy="24" r="3" fill="#F59E0B" />
+  <circle cx="100" cy="22" r="3.5" fill="#F59E0B" />
+  <circle cx="116" cy="24" r="3" fill="#F59E0B" />
+  <!-- Laurel Wreath Left & Right -->
+  <path d="M56 140C36 120 34 86 52 62" stroke="url(#gvGold)" stroke-width="4" stroke-linecap="round" />
+  <path d="M144 140C164 120 166 86 148 62" stroke="url(#gvGold)" stroke-width="4" stroke-linecap="round" />
+  <g fill="url(#gvGold)">
+    <ellipse cx="43" cy="112" rx="6" ry="3.2" transform="rotate(-28 43 112)" />
+    <ellipse cx="41" cy="95" rx="6" ry="3.2" transform="rotate(-15 41 95)" />
+    <ellipse cx="46" cy="78" rx="6" ry="3.2" transform="rotate(10 46 78)" />
+    <ellipse cx="157" cy="112" rx="6" ry="3.2" transform="rotate(28 157 112)" />
+    <ellipse cx="159" cy="95" rx="6" ry="3.2" transform="rotate(15 159 95)" />
+    <ellipse cx="154" cy="78" rx="6" ry="3.2" transform="rotate(-10 154 78)" />
+  </g>
+  <!-- Shield -->
+  <path d="M100 50L142 63V102C142 128 122 146 100 154C78 146 58 128 58 102V63L100 50Z" fill="#FFFBEB" stroke="url(#gvGold)" stroke-width="4.5" stroke-linejoin="round" />
+  <path d="M100 58L134 69V101C134 123 117 138 100 145C83 138 66 123 66 101V69L100 58Z" fill="#FFFFFF" stroke="url(#gvGoldSoft)" stroke-width="2" />
+  <!-- Open Book & Torch -->
+  <path d="M100 66V82" stroke="#D97706" stroke-width="3" stroke-linecap="round" />
+  <path d="M95 66C95 61 100 58 100 58C100 58 105 61 105 66C105 69 102.5 71 100 71C97.5 71 95 69 95 66Z" fill="#F59E0B" />
+  <path d="M74 88C83 83 92 84 100 89C108 84 117 83 126 88V116C117 111 108 112 100 117C92 112 83 111 74 116V88Z" fill="url(#gvGoldSoft)" stroke="#B45309" stroke-width="2.2" stroke-linejoin="round" />
+  <path d="M100 89V117" stroke="#B45309" stroke-width="2" />
+  <path d="M80 95H93M80 102H93M107 95H120M107 102H120" stroke="#92400E" stroke-width="1.8" stroke-linecap="round" />
+  <!-- Bottom Ribbon Scroll -->
+  <path d="M52 149C74 162 126 162 148 149L142 164C122 174 78 174 58 164L52 149Z" fill="url(#gvGold)" stroke="#92400E" stroke-width="2" stroke-linejoin="round" />
+  <text x="100" y="164" text-anchor="middle" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-size="9.5" font-weight="800" letter-spacing="1.2">GREENVALLEY</text>
+</svg>
