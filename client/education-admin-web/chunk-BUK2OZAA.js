@@ -1,0 +1,1 @@
+import{a as i,b as n,l as r,y as s}from"./chunk-SAAI64XE.js";var a=class o{active=s(null);ask(t){return new Promise(e=>{this.active.set(n(i({},t),{resolve:e}))})}respond(t){let e=this.active();e&&(e.resolve(t),this.active.set(null))}static \u0275fac=function(e){return new(e||o)};static \u0275prov=r({token:o,factory:o.\u0275fac,providedIn:"root"})};export{a};
