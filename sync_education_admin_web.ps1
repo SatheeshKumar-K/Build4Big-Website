@@ -5,7 +5,7 @@ param(
 )
 
 Write-Host "==========================================" -ForegroundColor Cyan
-Write-Host " Syncing education-admin-web to Build4Big " -ForegroundColor Cyan
+Write-Host " Syncing Education Admin Web to Build4Big " -ForegroundColor Cyan
 Write-Host "==========================================" -ForegroundColor Cyan
 
 if (-not (Test-Path $SourceDist)) {
