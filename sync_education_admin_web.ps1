@@ -35,7 +35,7 @@ foreach ($file in $htmlFiles) {
 }
 
 Write-Host "2.1. Fixing relative asset & video paths in JavaScript and CSS bundles..." -ForegroundColor Yellow
-Get-ChildItem -Path "$TargetDir" -Include "main*.js", "styles*.css" -Recurse | ForEach-Object {
+Get-ChildItem -Path "$TargetDir" -Include "*.js", "*.css" -Recurse | ForEach-Object {
   $content = [System.IO.File]::ReadAllText($_.FullName)
   $fixed = $content.Replace('"/assets/', '"assets/').Replace("'/assets/", "'assets/").Replace('"/videos/', '"videos/').Replace("'/videos/", "'videos/")
   if ($fixed -ne $content) {
