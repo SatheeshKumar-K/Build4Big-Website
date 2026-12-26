@@ -1,6 +1,6 @@
 # Automated Sync Script: siraj-construction -> Build4Big -> Live Deploy
 param(
-  [string]$SourceDist = "C:\Users\91967\Downloads\dist (7)\dist\siraj-construction\browser",
+  [string]$SourceDist = "C:\Users\91967\Downloads\dist",
   [string]$TargetDir = "public\client\siraj_construction"
 )
 
@@ -19,7 +19,9 @@ if (-not (Test-Path $TargetDir)) {
 }
 
 Remove-Item -Path "$TargetDir\*" -Recurse -Force -ErrorAction SilentlyContinue
-Copy-Item -Path "$SourceDist\*" -Destination $TargetDir -Recurse -Force
+Get-ChildItem -Path $SourceDist -Force | Where-Object { $_.Name -ne "dist" } | ForEach-Object {
+  Copy-Item -Path $_.FullName -Destination $TargetDir -Recurse -Force
+}
 
 Write-Host "2. Updating base href in HTML files..." -ForegroundColor Yellow
 $htmlFiles = Get-ChildItem -Path $TargetDir -Filter "*.html"
@@ -31,9 +33,9 @@ foreach ($file in $htmlFiles) {
 }
 
 Write-Host "2.1. Fixing relative asset & video paths in JavaScript and CSS bundles..." -ForegroundColor Yellow
-Get-ChildItem -Path "$TargetDir" -Include "main*.js", "styles*.css" -Recurse | ForEach-Object {
+Get-ChildItem -Path "$TargetDir" -Include "*.js", "*.css" -Recurse | ForEach-Object {
   $content = [System.IO.File]::ReadAllText($_.FullName)
-  $fixed = $content.Replace('"/assets/', '"assets/').Replace("'/assets/", "'assets/").Replace('"/videos/', '"videos/').Replace("'/videos/", "'videos/")
+  $fixed = $content.Replace('"/assets/', '"assets/').Replace("'/assets/", "'assets/").Replace('(/assets/', '(assets/').Replace('"/videos/', '"videos/').Replace("'/videos/", "'videos/").Replace('(/videos/', '(videos/')
   if ($fixed -ne $content) {
     [System.IO.File]::WriteAllText($_.FullName, $fixed)
     Write-Host "   Fixed asset paths in $($_.Name)" -ForegroundColor Green
