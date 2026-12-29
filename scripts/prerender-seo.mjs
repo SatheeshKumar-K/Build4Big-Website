@@ -110,9 +110,7 @@ function replaceMetaAndLinks(html, opts) {
     out = out.replace('</head>', `  ${ldScript}\n</head>`);
   }
 
-  if (opts.bodyHtml) {
-    out = out.replace(/<app-root>[\s\S]*?<\/app-root>/i, `<app-root>${opts.bodyHtml}</app-root>`);
-  }
+  out = out.replace(/<app-root>[\s\S]*?<\/app-root>/i, '<app-root></app-root>');
 
   return out;
 }
