@@ -1,0 +1,8 @@
+# robots.txt for Third Eye Dezigner / Third Eye Interiors (Madurai)
+# TODO: Replace https://your-domain.com with your live production domain before deploying.
+
+User-agent: *
+Allow: /
+Disallow: /scratch/
+
+Sitemap: https://your-domain.com/sitemap.xml
