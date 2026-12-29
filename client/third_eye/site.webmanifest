@@ -1,0 +1,26 @@
+{
+  "name": "Third Eye Dezigner – Construction & Interior Solutions in Madurai",
+  "short_name": "Third Eye",
+  "description": "Complete interior design, renovation, and civil construction solutions in Simmakkal, Madurai.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#E53935",
+  "icons": [
+    {
+      "src": "assets/images/third-eye-icon-gold.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/images/third-eye-icon-gold.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    }
+  ]
+}
