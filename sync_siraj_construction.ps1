@@ -1,6 +1,6 @@
 # Automated Sync Script: siraj-construction -> Build4Big -> Live Deploy
 param(
-  [string]$SourceDist = "C:\Users\91967\Downloads\dist (2)",
+  [string]$SourceDist = "C:\Users\91967\Downloads\dist (3)",
   [string]$TargetDir = "public\client\siraj_construction"
 )
 
